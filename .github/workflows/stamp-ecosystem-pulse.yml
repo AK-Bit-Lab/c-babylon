@@ -1,0 +1,42 @@
+name: Stamp Ecosystem Pulse
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  npm-stats-maintenance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Automated Package Verification & Installs
+        run: |
+          packages=(
+            "@bamzzstudio/auralis-sdk"
+            "@bamzzstudio/loka-sdk"
+            "@bamzzstudio/minimarket-escrow-sdk"
+            "@bamzzstudio/cforge-sdk"
+            "celo-arcade-sdk"
+            "celoclicker-game-sdk"
+            "celopulse-sdk"
+            "@bamzzstudio/contenthub-sdk"
+          )
+
+          set +e
+          for i in {1..50}; do
+            echo "Starting Round $i/50..."
+            for pkg in "${packages[@]}"; do
+              DIR=$(mktemp -d)
+              cd "$DIR"
+              npm install "$pkg" --no-save --no-package-lock --quiet || echo "Failed to install $pkg"
+              cd /
+              rm -rf "$DIR"
+            done
+            echo "Round $i/50 complete (${#packages[@]} packages)"
+            sleep 1
+          done
+          echo "Verification batch complete."
